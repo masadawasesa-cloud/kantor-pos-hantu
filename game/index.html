@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KANTOR POS HANTU — The Ghost Post Office</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="Kantor Pos Hantu: a painted ghost post office with twelve brass cubbies, a sorting desk with a brass bell, and a foggy graveyard window"></canvas>
+
+  <div id="hud-top">
+    <div class="panel" id="sorted-panel">&#9993; Letters sorted&nbsp; <b id="sorted-count">0</b> / 6</div>
+    <div class="panel" id="title-panel">KANTOR POS HANTU — THE GHOST POST OFFICE</div>
+    <div class="panel" id="shift-label">NIGHT SHIFT — before dawn</div>
+  </div>
+  <div id="objective">Objective: Sort tonight&rsquo;s six letters before dawn.</div>
+
+  <div id="held-card" class="hidden">
+    <div id="held-from">LETTER</div>
+    <div id="held-addr"></div>
+    <div id="held-line"></div>
+    <div id="held-stamp"></div>
+  </div>
+
+  <div id="dialogue" class="hidden">
+    <div id="dlg-name"></div>
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div id="dlg-next">click to continue &#9656;</div>
+  </div>
+
+  <div id="inventory">
+    <div id="inv-label">SATCHEL</div>
+    <div id="inv-slots"></div>
+    <div id="inv-hint">Mini lantern reads fogged addresses &middot; brass stamp seals a letter</div>
+  </div>
+
+  <div id="end-banner" class="hidden">THE SHIFT IS DONE — 6 / 6 LETTERS HOME &middot; press R to work another night</div>
+  <div id="cursor-label"></div>
+
+  <div id="start-overlay">
+    <div id="start-card">
+      <div id="start-title">KANTOR POS HANTU</div>
+      <div id="start-sub">The Ghost Post Office</div>
+      <div id="start-body">One night shift. Six letters for the dead. A head postmaster who never forgets a misdelivery.<br>Click a cubby, the desk tray, the brass bell, or the foggy window — Miko walks and works in one click.</div>
+      <div id="start-cta">CLICK TO BEGIN THE NIGHT SHIFT</div>
+    </div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
