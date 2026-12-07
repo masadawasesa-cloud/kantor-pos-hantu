@@ -8,6 +8,11 @@ import { BELL_SPOT, RHYTHM } from './bell.js';
 
 export const WINDOW_SPOT = { x: 18, y: 104, w: 376, h: 392, cx: 206, cy: 300, r: 188 };
 export const TRAY_SPOT = { x: 330, y: 462, w: 188, h: 96 };
+// The front door, at the hall's dark right edge: barred until dawn.
+export const DOOR_SPOT = { x: 1186, y: 320, w: 94, h: 340 };
+// In the graveyard, the way back: the office window's warm frame at
+// the painting's left edge, where Miko climbed out.
+export const BACK_SPOT = { x: 4, y: 110, w: 128, h: 500 };
 
 const INK = '#efe3bb';
 const BRASS = '#c9973f';
@@ -246,15 +251,71 @@ function drawLampBreath(ctx, timeSec) {
   ctx.restore();
 }
 
-export function drawScene(ctx, backdrop, state, timeSec, ringAnim) {
+// Mist banks over the graves, on the same sine drift as the hall
+// window's fog — the same night air, seen from the other side.
+function drawGraveyardMist(ctx, timeSec) {
+  ctx.save();
+  for (let bank = 0; bank < 3; bank++) {
+    const baseY = 470 + bank * 62;
+    const drift = Math.sin(timeSec * 0.09 + bank * 2.4) * 46;
+    const x = 620 + drift;
+    const grad = ctx.createRadialGradient(x, baseY, 10, x, baseY, 330);
+    grad.addColorStop(0, 'rgba(185,220,240,0.13)');
+    grad.addColorStop(1, 'rgba(185,220,240,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - 340, baseY - 70, 680, 140);
+  }
+  ctx.restore();
+}
+
+// The gate lantern's warm pool — the one warm thing in the cold
+// painting, breathing like the desk lamp does.
+function drawGateLantern(ctx, timeSec) {
+  const flicker = 0.9 + Math.sin(timeSec * 6.1) * 0.05 + Math.sin(timeSec * 11.3) * 0.03;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.30 * flicker;
+  const grad = ctx.createRadialGradient(340, 322, 6, 340, 322, 120);
+  grad.addColorStop(0, 'rgba(244,169,73,0.95)');
+  grad.addColorStop(1, 'rgba(244,169,73,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(340, 322, 120, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Dawn light on the porch, a slow warm breathing over the boards.
+function drawPorchLight(ctx, timeSec) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.07 + Math.sin(timeSec * 0.7) * 0.02;
+  const grad = ctx.createLinearGradient(0, 720, 0, 80);
+  grad.addColorStop(0, 'rgba(244,150,90,0.5)');
+  grad.addColorStop(1, 'rgba(255,220,170,0.15)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1280, 720);
+  ctx.restore();
+}
+
+export function drawScene(ctx, images, state, timeSec, ringAnim) {
   ctx.clearRect(0, 0, 1280, 720);
-  if (backdrop) ctx.drawImage(backdrop, 0, 0, 1280, 720);
-  drawFog(ctx, timeSec);
-  drawLampBreath(ctx, timeSec);
-  for (const cubby of CUBBIES) drawCubby(ctx, state, cubby, null, timeSec);
-  drawTray(ctx, state, timeSec);
-  drawBell(ctx, state, timeSec, ringAnim);
-  drawDawn(ctx, state);
+  if (state.scene === 'graveyard') {
+    if (images.graveyardImg) ctx.drawImage(images.graveyardImg, 0, 0, 1280, 720);
+    drawGraveyardMist(ctx, timeSec);
+    drawGateLantern(ctx, timeSec);
+  } else if (state.scene === 'porch') {
+    if (images.porchImg) ctx.drawImage(images.porchImg, 0, 0, 1280, 720);
+    drawPorchLight(ctx, timeSec);
+  } else {
+    if (images.backdropImg) ctx.drawImage(images.backdropImg, 0, 0, 1280, 720);
+    drawFog(ctx, timeSec);
+    drawLampBreath(ctx, timeSec);
+    for (const cubby of CUBBIES) drawCubby(ctx, state, cubby, null, timeSec);
+    drawTray(ctx, state, timeSec);
+    drawBell(ctx, state, timeSec, ringAnim);
+    drawDawn(ctx, state);
+  }
   // a vignette to hold the night at the edges
   const v = ctx.createRadialGradient(640, 350, 380, 640, 350, 860);
   v.addColorStop(0, 'rgba(4,6,12,0)');

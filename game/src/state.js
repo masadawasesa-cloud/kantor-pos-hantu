@@ -16,6 +16,7 @@ export const PHASE = {
 export function createState() {
   return {
     phase: PHASE.INTRO,
+    scene: 'hall', // 'hall' | 'graveyard' | 'porch' — where Miko stands
     timeSec: 0,
     // Letters: queue of ids still in the tray, the one in Miko's hand,
     // and the cubby each delivered letter ended up in.

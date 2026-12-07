@@ -1,12 +1,17 @@
 // characters.js — the painted people of the office: loading their
-// portraits, placing them on the floor, and the small motions that
-// keep a painting alive — a ghost's wobble, a lantern's sway. The
-// paintings themselves are never redrawn here; they are only carried.
+// portraits, placing them in whichever of the three painted places
+// the night has carried them to, and the small motions that keep a
+// painting alive — a ghost's wobble, a lantern's sway. The paintings
+// themselves are never redrawn here; they are only carried.
 
-const FLOOR_Y = 656;
+const FLOOR_Y = 656; // the hall's floor line
+const GRAVE_Y = 668; // the graveyard path
+const PORCH_Y = 678; // the porch boards
 
 export const ART = {
   backdropImg: 'assets/backdrop.jpg',
+  graveyardImg: 'assets/graveyard.jpg',
+  porchImg: 'assets/porch.jpg',
   miko: 'assets/miko.png',
   sidikIdle: 'assets/sidik-idle.png',
   sidikPin: 'assets/sidik-pin.png',
@@ -14,6 +19,8 @@ export const ART = {
   wulan: 'assets/wulan.png',
   rara: 'assets/rara.png',
   gembus: 'assets/gembus.png',
+  ferryman: 'assets/ferryman.png',
+  twins: 'assets/twins.png',
 };
 
 export function loadArt() {
@@ -46,9 +53,15 @@ export function createCast() {
   return {
     miko: { x: 250, targetX: 250, walking: false, arrive: null, facing: 1 },
     sidik: { x: 1010 },
-    wulan: { visible: false },
-    rara: { visible: false },
-    gembus: { visible: false },
+    wulan: { visible: false, x: 74 },
+    rara: { visible: false, x: 356 },
+    gembus: { visible: false, x: 150 },
+    ferryman: { visible: true }, // he keeps the river steps, always
+    twins: { visible: false },
+    // Staging overrides, used only by the screenshot frames: a pose
+    // or a place the frame needs, never set by play itself.
+    sidikPoseOverride: null,
+    sidikXOverride: null,
   };
 }
 
@@ -104,17 +117,41 @@ function drawGhost(ctx, glow, img, cx, baseline, height, timeSec, phase) {
   drawSprite(ctx, img, cx, baseline, height, 0.94, wobble);
 }
 
-// The whole cast, back to front. who is on stage tonight comes from
-// the state and the memory machine, never from this file's guesses.
+function mikoBob(cast, timeSec) {
+  return cast.miko.walking ? Math.abs(Math.sin(timeSec * 11)) * 3 : 0;
+}
+
+function sidikImage(images, poseName) {
+  return poseName === 'pin' ? images.sidikPin : poseName === 'point' ? images.sidikPoint : images.sidikIdle;
+}
+
+// The whole cast, back to front, in the place the night is in. Who
+// stands where comes from the state and the memory machine, never
+// from this file's guesses.
 export function drawCast(ctx, images, glow, cast, state, sidikPoseName, sidikX, timeSec) {
-  if (cast.wulan.visible) drawGhost(ctx, glow, images.wulan, 74, FLOOR_Y, 336, timeSec, 1.7);
-  if (cast.rara.visible) drawGhost(ctx, glow, images.rara, 356, FLOOR_Y, 236, timeSec, 4.1);
-  if (cast.gembus.visible) drawGhost(ctx, glow, images.gembus, 150, FLOOR_Y, 306, timeSec, 2.6);
+  if (state.scene === 'graveyard') {
+    drawGhost(ctx, glow, images.ferryman, 952, GRAVE_Y, 336, timeSec, 3.3);
+    if (cast.wulan.visible) drawGhost(ctx, glow, images.wulan, 428, GRAVE_Y + 2, 330, timeSec, 1.7);
+    drawSprite(ctx, images.miko, cast.miko.x, GRAVE_Y, 302, 1, -mikoBob(cast, timeSec));
+    return;
+  }
+  if (state.scene === 'porch') {
+    drawGhost(ctx, glow, sidikImage(images, 'idle'), 292, PORCH_Y, 350, timeSec, 0.4);
+    drawGhost(ctx, glow, images.gembus, 1064, PORCH_Y, 296, timeSec, 2.6);
+    if (cast.rara.visible) drawGhost(ctx, glow, images.rara, 884, PORCH_Y - 4, 264, timeSec, 4.1);
+    if (cast.twins.visible) drawGhost(ctx, glow, images.twins, 672, PORCH_Y, 268, timeSec, 5.2);
+    drawSprite(ctx, images.miko, cast.miko.x, PORCH_Y, 302, 1, -mikoBob(cast, timeSec));
+    return;
+  }
+  // The hall, as the night begins.
+  if (cast.wulan.visible) drawGhost(ctx, glow, images.wulan, cast.wulan.x, FLOOR_Y, 336, timeSec, 1.7);
+  if (cast.rara.visible) drawGhost(ctx, glow, images.rara, cast.rara.x, FLOOR_Y, 236, timeSec, 4.1);
+  if (cast.gembus.visible) drawGhost(ctx, glow, images.gembus, cast.gembus.x, FLOOR_Y, 306, timeSec, 2.6);
   // Miko walks in front of the visitors but behind the postmaster
   // when Sidik has come forward to pin or to point.
-  const bob = cast.miko.walking ? Math.abs(Math.sin(timeSec * 11)) * 3 : 0;
-  drawSprite(ctx, images.miko, cast.miko.x, FLOOR_Y, 302, 1, -bob);
-  const sidikImg = sidikPoseName === 'pin' ? images.sidikPin : sidikPoseName === 'point' ? images.sidikPoint : images.sidikIdle;
-  const sidikH = sidikPoseName === 'pin' ? 424 : 356;
-  drawGhost(ctx, glow, sidikImg, sidikX, FLOOR_Y, sidikH, timeSec, 0.4);
+  drawSprite(ctx, images.miko, cast.miko.x, FLOOR_Y, 302, 1, -mikoBob(cast, timeSec));
+  const pose = cast.sidikPoseOverride || sidikPoseName;
+  const x = cast.sidikXOverride !== null && cast.sidikXOverride !== undefined ? cast.sidikXOverride : sidikX;
+  const sidikH = pose === 'pin' ? 424 : 356;
+  drawGhost(ctx, glow, sidikImage(images, pose), x, FLOOR_Y, sidikH, timeSec, 0.4);
 }

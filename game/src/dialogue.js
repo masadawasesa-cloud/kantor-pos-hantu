@@ -11,6 +11,8 @@ export const SPEAKERS = {
   WULAN: 'IBU WULAN',
   RARA: 'RARA',
   GEMBUS: 'PAK GEMBUS — COURIER',
+  FERRYMAN: 'THE FERRYMAN',
+  TWINS: 'SURO & SARI — THE TWINS',
   LETTER: 'THE LETTER READS',
   OFFICE: 'THE GHOST POST OFFICE',
 };
@@ -35,6 +37,11 @@ export const LINES = {
   stampDone: { speaker: 'MIKO', text: 'Stamped. Now it can travel — cubby three, for Sari.' },
   lockedCubby: { speaker: 'SIDIK', text: 'Not yet, clerk. That drawer is mine, and it opens when the shift is truly done.' },
   finaleOpen: { speaker: 'SIDIK', text: 'Every letter is home. Now, clerk — the last drawer. Read what an old postmaster leaves behind.' },
+  doorBarred: { speaker: 'MIKO', text: 'The front door stays barred until dawn. The village can wait — the letters cannot.' },
+  gateLine: { speaker: 'MIKO', text: 'The gate of Lavender Row. Beyond it, the whole village sleeps its long sleep.' },
+  ferrymanLine: { speaker: 'FERRYMAN', text: 'I ferry the ones who waited too long, clerk. See to it that fewer of them need my boat.' },
+  porchGembus: { speaker: 'GEMBUS', text: 'Cart is loaded and the lane is waking, clerk. You did the night proud.' },
+  twinsThanks: { speaker: 'TWINS', text: 'One for brother, one for sister — we got them both. Thank you, clerk.' },
   sidikLetter: { speaker: 'LETTER', text: 'For the next clerk: one day you will forget your voice too. Do not mind it.' },
 };
 

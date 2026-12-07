@@ -9,7 +9,7 @@ import { PHASE } from './state.js';
 import { LETTERS, TRAY_ORDER, letterById, visibleAddress } from './letters.js';
 import { cubbyAt, cubbyById, cubbyStandX, isHomeCubby } from './cubbies.js';
 import { BELL_SPOT, bellStandX, feedRing, playTeachingRhythm } from './bell.js';
-import { WINDOW_SPOT, TRAY_SPOT } from './scene.js';
+import { WINDOW_SPOT, TRAY_SPOT, DOOR_SPOT, BACK_SPOT } from './scene.js';
 import { noteWrongDelivery, tickConsequence, noteKeptLetter, noteLetterTakenBack, noteRedemption, sidikPose, sidikStandX } from './memory.js';
 import { LINES, memoryLine, hintLine, guestLine, callbackLine } from './dialogue.js';
 import { chimeHome, stingCold, thockPaper, ensureAudio } from './audio.js';
@@ -20,6 +20,8 @@ function inRect(x, y, r) {
 
 export function objectiveFor(state) {
   if (state.phase === PHASE.DONE) return 'The shift is done. Every letter is home.';
+  if (state.scene === 'graveyard' && state.phase === PHASE.CONSEQUENCE) return 'Objective: Ibu Wulan waits at the gate. Step back inside and take her letter back.';
+  if (state.scene === 'graveyard') return 'Objective: The graveyard beyond the window. Step back inside when you are ready.';
   if (state.phase === PHASE.FINALE) return 'Objective: Open cubby 6 — the NOT YET drawer.';
   if (state.phase === PHASE.CONSEQUENCE) return 'Objective: Take the letter back from the wrong cubby.';
   if (state.phase === PHASE.REDEMPTION) return 'Objective: Deliver the letter to the cubby Pak Sidik showed you.';
@@ -74,7 +76,15 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
     state.phase = PHASE.CONSEQUENCE;
     const letter = letterById(state.wrongLetter.letterId);
     stingCold();
-    if (letter.wrongGuest === 'wulan') cast.wulan.visible = true;
+    if (letter.wrongGuest === 'wulan') {
+      // Ibu Wulan does not come inside. She waits where she has
+      // always waited — at the graveyard gate — and Miko must go
+      // out to her before the letter can be taken back.
+      cast.wulan.visible = true;
+      state.scene = 'graveyard';
+      cast.miko.x = 560;
+      cast.miko.targetX = 560;
+    }
     if (letter.wrongGuest === 'rara') cast.rara.visible = true;
     panel.show([guestLine(letter), memoryLine(state), LINES.redemptionOffer]);
     refreshHud();
@@ -193,8 +203,26 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
   function openFinale() {
     state.phase = PHASE.DONE;
     state.ended = true;
+    // Dawn is not a light in the hall — it is a place. The whole
+    // cast gathers on the front porch to see the letters' people
+    // receive them, and Sidik says his last words there.
+    state.scene = 'porch';
+    cast.twins.visible = true;
+    cast.gembus.visible = true;
+    cast.rara.visible = true;
+    cast.miko.x = 520;
+    cast.miko.targetX = 520;
     panel.show([LINES.finaleOpen, LINES.sidikLetter, callbackLine(state), { speaker: 'SIDIK', text: 'Take the shift key, Miko. The office is yours until the next dawn.' }]);
     chimeHome();
+    refreshHud();
+  }
+
+  // Stepping between the painted places. Movement only — it never
+  // counts toward the dread, the way walking never did.
+  function goScene(name) {
+    state.scene = name;
+    if (name === 'graveyard') { cast.miko.x = 300; cast.miko.targetX = 300; }
+    if (name === 'hall') { cast.miko.x = 330; cast.miko.targetX = 330; }
     refreshHud();
   }
 
@@ -234,7 +262,9 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
   }
 
   function talkToSidik() {
-    if (state.phase === PHASE.REDEMPTION && state.heldId) {
+    if (state.phase === PHASE.DONE) {
+      panel.show(callbackLine(state));
+    } else if (state.phase === PHASE.REDEMPTION && state.heldId) {
       panel.show(hintLine(state, letterById(state.heldId)));
     } else if (state.wrongLetter) {
       panel.show({ speaker: 'SIDIK', text: 'I remember, clerk. The pinned letter by my hand is the one you mislaid. Take it back.' });
@@ -249,11 +279,26 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
   // ---- hotspot routing: walk first, then the use lands ----
 
   function hotspotAt(x, y) {
+    if (state.scene === 'graveyard') {
+      if (x > 860 && x < 1050 && y > 300 && y < 670) return { id: 'ferryman', kind: 'ferryman', standX: 800 };
+      if (cast.wulan.visible && x > 320 && x < 540 && y > 310 && y < 670) return { id: 'wulan', kind: 'guest', standX: 560 };
+      if (inRect(x, y, BACK_SPOT)) return { id: 'back', kind: 'back', standX: 300 };
+      if (x > 280 && x < 580 && y > 200 && y < 520) return { id: 'gate', kind: 'gate', standX: 480 };
+      return null;
+    }
+    if (state.scene === 'porch') {
+      if (x > 950 && x < 1180 && y > 350 && y < 680) return { id: 'porch-gembus', kind: 'porch-gembus', standX: 900 };
+      if (x > 780 && x < 970 && y > 410 && y < 680) return { id: 'porch-rara', kind: 'porch-rara', standX: 760 };
+      if (x > 545 && x < 790 && y > 430 && y < 680) return { id: 'twins', kind: 'twins', standX: 520 };
+      if (x > 180 && x < 410 && y > 290 && y < 680) return { id: 'sidik', kind: 'sidik', standX: 440 };
+      return null;
+    }
     const cubby = cubbyAt(x, y);
     if (cubby) return { id: `cubby-${cubby.id}`, kind: 'cubby', cubby, standX: cubbyStandX(cubby) };
     if (inRect(x, y, BELL_SPOT)) return { id: 'bell', kind: 'bell', standX: bellStandX() };
     if (inRect(x, y, TRAY_SPOT)) return { id: 'tray', kind: 'tray', standX: 500 };
     if (inRect(x, y, WINDOW_SPOT)) return { id: 'window', kind: 'window', standX: 330 };
+    if (inRect(x, y, DOOR_SPOT)) return { id: 'door', kind: 'door', standX: 1090 };
     if (x > 900 && x < 1140 && y > 210 && y < 660) return { id: 'sidik', kind: 'sidik', standX: 830 };
     if (cast.wulan.visible && x < 170 && y > 300) return { id: 'wulan', kind: 'guest', standX: 210 };
     if (cast.gembus.visible && x > 40 && x < 300 && y > 330) return { id: 'gembus', kind: 'guest', standX: 300 };
@@ -271,7 +316,14 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
     }
     if (spot.kind === 'bell') return state.rhythmKnown && !state.rhythmSolved ? 'Ring the bell — press & hold for a long ring' : 'The brass bell';
     if (spot.kind === 'tray') return state.heldId ? 'The letter tray' : 'Take the next letter';
-    if (spot.kind === 'window') return state.selectedItem === 'lantern' ? 'Hold the lantern to the fog' : 'The graveyard window';
+    if (spot.kind === 'window') return state.selectedItem === 'lantern' ? 'Hold the lantern to the fog' : 'Step out to the graveyard';
+    if (spot.kind === 'door') return state.phase === PHASE.FINALE ? 'Open the front door — dawn is here' : 'The front door — barred until dawn';
+    if (spot.kind === 'back') return 'Step back inside the office';
+    if (spot.kind === 'gate') return 'The graveyard gate';
+    if (spot.kind === 'ferryman') return 'Talk to the Ferryman';
+    if (spot.kind === 'twins') return 'Suro & Sari';
+    if (spot.kind === 'porch-gembus') return 'Talk to Pak Gembus';
+    if (spot.kind === 'porch-rara') return 'Talk to Rara';
     if (spot.kind === 'sidik') return 'Talk to Pak Sidik';
     if (spot.id === 'wulan') return 'Talk to Ibu Wulan';
     if (spot.id === 'gembus') return 'Talk to Pak Gembus';
@@ -284,7 +336,22 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
       ensureAudio();
       if (spot.kind === 'cubby') deliverTo(spot.cubby);
       else if (spot.kind === 'tray') { pickupNext(); afterAction(); }
-      else if (spot.kind === 'window') useWindow();
+      else if (spot.kind === 'window') {
+        const held = state.heldId ? letterById(state.heldId) : null;
+        const fogPending = ((held && held.fogged) || state.keptFogged) && !state.fogSeen;
+        if (fogPending) useWindow();
+        else goScene('graveyard');
+      }
+      else if (spot.kind === 'door') {
+        if (state.phase === PHASE.FINALE) openFinale();
+        else { panel.show(LINES.doorBarred); afterAction(); }
+      }
+      else if (spot.kind === 'back') goScene('hall');
+      else if (spot.kind === 'gate') { panel.show(LINES.gateLine); afterAction(); }
+      else if (spot.kind === 'ferryman') { panel.show(LINES.ferrymanLine); afterAction(); }
+      else if (spot.kind === 'twins') { panel.show(LINES.twinsThanks); afterAction(); }
+      else if (spot.kind === 'porch-gembus') { panel.show(LINES.porchGembus); afterAction(); }
+      else if (spot.kind === 'porch-rara') { panel.show(guestLine(letterById('rukmini'))); afterAction(); }
       else if (spot.kind === 'sidik') talkToSidik();
       else if (spot.id === 'wulan') { panel.show(guestLine(letterById('tarmizi'))); afterAction(); }
       else if (spot.id === 'gembus') {
@@ -343,6 +410,7 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
       useWindow,
       useBellHold,
       openFinale,
+      goScene,
       stageConsequence,
       sidikPoseName: () => sidikPose(state),
       sidikX: () => sidikStandX(state),

@@ -16,7 +16,6 @@ const state = createState();
 const cast = createCast();
 const panel = createDialoguePanel();
 let images = {};
-let backdrop = null;
 let glow = null;
 let engine = null;
 let lastTs = 0;
@@ -80,14 +79,13 @@ function frame(ts) {
   if (state.phase === PHASE.DONE && state.dawn < 1) state.dawn = Math.min(1, state.dawn + dt * 0.25);
   updateCast(cast, state.timeFrozen ? 0 : dt);
   engine.decayRing(dt);
-  drawScene(ctx, backdrop, state, state.timeSec, engine.ringAnim());
+  drawScene(ctx, images, state, state.timeSec, engine.ringAnim());
   drawCast(ctx, images, glow, cast, state, engine.api.sidikPoseName(), engine.api.sidikX(), state.timeSec);
   requestAnimationFrame(frame);
 }
 
 async function boot() {
   images = await loadArt();
-  backdrop = images.backdropImg || null;
   glow = bakeGlowSprite();
   const inventory = createInventory((itemId) => {
     state.selectedItem = state.selectedItem === itemId ? null : itemId;
