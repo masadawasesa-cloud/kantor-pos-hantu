@@ -77,6 +77,56 @@ function drawEnvelope(ctx, cx, cy, w, pinned) {
   ctx.restore();
 }
 
+// A letter in the WRONG cubby, drawn the way Pak Sidik leaves it:
+// jammed in too big for the mouth, tilted where it was shoved, a red
+// wax seal showing, and his brass pin through its top corner — so
+// the mistake reads from across the room, no words needed.
+function drawWrongLetter(ctx, r) {
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h - 46;
+  const w = 106;
+  const h = w * 0.68;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.22);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(-w / 2 + 5, -h / 2 + 7, w, h);
+  ctx.fillStyle = '#e8d9b0';
+  ctx.strokeStyle = '#8a6d2f';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.beginPath();
+  ctx.moveTo(-w / 2, -h / 2);
+  ctx.lineTo(0, h * 0.08);
+  ctx.lineTo(w / 2, -h / 2);
+  ctx.stroke();
+  ctx.fillStyle = '#b3402e';
+  ctx.beginPath();
+  ctx.arc(w / 2 - 16, -h / 2 + 15, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7e2a1e';
+  ctx.beginPath();
+  ctx.arc(w / 2 - 16, -h / 2 + 15, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // The pin itself, head unrotated so it catches the light.
+  ctx.save();
+  ctx.translate(cx - w / 2 + 16, cy - h / 2 - 6);
+  ctx.fillStyle = '#c9973f';
+  ctx.strokeStyle = '#5d3c14';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffe9b0';
+  ctx.beginPath();
+  ctx.arc(-2.5, -2.5, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 // One cubby's dressing: its brass number, its name plate, any letter
 // resting inside, and the glow of its current story — warm when a
 // letter is home, cold while a wrong one waits to be taken back.
@@ -114,7 +164,8 @@ function drawCubby(ctx, state, cubby, images, timeSec) {
     ctx.restore();
   }
   if (deliveredHere) {
-    drawEnvelope(ctx, r.x + r.w / 2, r.y + r.h / 2 - 6, 60, Boolean(isWrong));
+    if (isWrong) drawWrongLetter(ctx, r);
+    else drawEnvelope(ctx, r.x + r.w / 2, r.y + r.h / 2 - 6, 60, false);
   }
   // The name plate along the cubby's brass sill.
   ctx.save();
