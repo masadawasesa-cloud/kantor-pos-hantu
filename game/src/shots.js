@@ -78,11 +78,20 @@ function stageBell({ state, cast, panel, engine }) {
   state.bellRings = ['short'];
   state.selectedItem = 'lantern';
   cast.gembus.visible = true;
-  cast.gembus.x = 795;
-  cast.miko.x = 648;
-  cast.miko.targetX = 648;
-  engine.setRing(0.85);
+  cast.gembus.x = 726;
+  cast.miko.x = 560;
+  cast.miko.targetX = 560;
+  engine.setRing(1.0);
   panel.show(LINES.gembusTeach);
+  // Shot staging only: dock the dialogue box to the left so the bell,
+  // its ringing arcs and the rhythm plaque stay fully in frame on the
+  // right — the line itself is word for word the game's own.
+  const dlg = document.getElementById('dialogue');
+  if (dlg) {
+    dlg.style.width = '520px';
+    dlg.style.left = '24px';
+    dlg.style.transform = 'none';
+  }
   engine.refreshHud();
   setObjective('Objective: Ring the brass bell — short, long, short — to learn the fogged letter\u2019s name.');
 }

@@ -159,6 +159,65 @@ function drawBell(ctx, state, timeSec, ringAnim) {
   const cx = BELL_SPOT.x + BELL_SPOT.w / 2;
   const cy = BELL_SPOT.y + 52;
   ctx.save();
+  // The bell itself: a brass dome on the desk, base at cy + 28. While
+  // a ring sounds it rocks a little and throws a warm glow.
+  const baseY = cy + 28;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 4, 32, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (ringAnim > 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = ringAnim * 0.4;
+    const glow = ctx.createRadialGradient(cx, baseY - 18, 6, cx, baseY - 18, 78);
+    glow.addColorStop(0, 'rgba(244,190,100,0.95)');
+    glow.addColorStop(1, 'rgba(244,190,100,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, baseY - 18, 78, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(cx, baseY);
+  if (ringAnim > 0) ctx.rotate(Math.sin(timeSec * 38) * 0.05 * ringAnim);
+  ctx.translate(-cx, -baseY);
+  const domeGrad = ctx.createLinearGradient(0, baseY - 40, 0, baseY);
+  domeGrad.addColorStop(0, '#f0cd78');
+  domeGrad.addColorStop(0.55, '#c08a34');
+  domeGrad.addColorStop(1, '#8a5f1e');
+  ctx.fillStyle = domeGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - 34, baseY - 4);
+  ctx.arc(cx, baseY - 4, 34, Math.PI, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60,40,10,0.65)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,246,214,0.85)';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.arc(cx - 10, baseY - 24, 15, Math.PI * 1.12, Math.PI * 1.58);
+  ctx.stroke();
+  ctx.fillStyle = '#7a5a20';
+  roundRect(ctx, cx - 37, baseY - 5, 74, 9, 3);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60,40,10,0.7)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = '#8a5f1e';
+  roundRect(ctx, cx - 2.5, baseY - 47, 5, 8, 2);
+  ctx.fill();
+  ctx.fillStyle = '#a8742a';
+  ctx.beginPath();
+  ctx.arc(cx, baseY - 50, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60,40,10,0.7)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  ctx.restore();
   if (ringAnim > 0) {
     for (let ring = 0; ring < 3; ring++) {
       const rr = 26 + (1 - ringAnim) * 66 + ring * 17;
