@@ -7,7 +7,8 @@
 // so the screenshots are renders of the game itself, never compositions.
 
 import { PHASE } from './state.js';
-import { LINES, memoryLine, callbackLine } from './dialogue.js';
+import { LINES, memoryLine, callbackLine, guestLine } from './dialogue.js';
+import { letterById } from './letters.js';
 
 function freeze(state, t) {
   state.timeFrozen = true;
@@ -130,11 +131,68 @@ function stageDawn({ state, cast, panel, engine }) {
   setObjective('Objective complete: Six letters home. The office sleeps until the next night shift.');
 }
 
+// DEV EXPERIMENT (not one of the four entry shots) — the pin moment
+// in the hall: the wrong letter jammed visibly in cubby 3, Pak Sidik
+// frozen in his pin pose in that cubby's column, pointing at it.
+function stagePin({ state, cast, panel, engine }) {
+  freeze(state, 7.7);
+  state.scene = 'hall';
+  state.phase = PHASE.CONSEQUENCE;
+  state.firstAction = 'delivered_wrong';
+  state.wrongLetter = { letterId: 'tarmizi', cubbyId: 3 };
+  state.delivered = { sari: 2, tarmizi: 3 };
+  state.sortedCount = 1;
+  state.tray = ['rukmini', 'twins', 'fogged'];
+  cast.miko.x = 600;
+  cast.miko.targetX = 600;
+  cast.sidikPoseOverride = 'pin';
+  cast.sidikXOverride = 957;
+  panel.show(memoryLine(state));
+  const dlg = document.getElementById('dialogue');
+  if (dlg) {
+    dlg.style.width = '520px';
+    dlg.style.left = '24px';
+    dlg.style.transform = 'none';
+  }
+  engine.refreshHud();
+  setObjective('Objective: A letter waits in the wrong cubby. Take it back and set it right.');
+}
+
+// DEV EXPERIMENT pair — the same letter reaching its rightful hands:
+// Miko at the graveyard gate with Tarmizi's letter held out, Ibu
+// Wulan reaching for it.
+function stageGate({ state, cast, panel, engine }) {
+  freeze(state, 8.9);
+  state.scene = 'graveyard';
+  state.phase = PHASE.REDEMPTION;
+  state.firstAction = 'delivered_wrong';
+  state.wrongLetter = null;
+  state.heldId = 'tarmizi';
+  state.delivered = { sari: 2 };
+  state.sortedCount = 1;
+  state.tray = ['rukmini', 'twins', 'fogged'];
+  cast.wulan.visible = true;
+  cast.miko.x = 620;
+  cast.miko.targetX = 620;
+  cast.miko.walking = true;
+  panel.show(guestLine(letterById('tarmizi')));
+  const dlg = document.getElementById('dialogue');
+  if (dlg) {
+    dlg.style.width = '520px';
+    dlg.style.left = '24px';
+    dlg.style.transform = 'none';
+  }
+  engine.refreshHud();
+  setObjective('Objective: Bring Ibu Wulan her letter — the one that waited in the wrong cubby.');
+}
+
 export const SHOTS = {
   cover: stageCover,
   memory: stageMemory,
   bell: stageBell,
   dawn: stageDawn,
+  pin: stagePin,
+  gate: stageGate,
 };
 
 export function stageShot(name, ctx) {
