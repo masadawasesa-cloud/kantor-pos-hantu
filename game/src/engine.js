@@ -288,8 +288,8 @@ export function createEngine({ state, cast, panel, inventory, hooks }) {
     }
     if (state.scene === 'porch') {
       if (x > 950 && x < 1180 && y > 350 && y < 680) return { id: 'porch-gembus', kind: 'porch-gembus', standX: 900 };
-      if (x > 780 && x < 970 && y > 410 && y < 680) return { id: 'porch-rara', kind: 'porch-rara', standX: 760 };
-      if (x > 545 && x < 790 && y > 430 && y < 680) return { id: 'twins', kind: 'twins', standX: 520 };
+      if (x > 780 && x < 970 && y > 350 && y < 680) return { id: 'porch-rara', kind: 'porch-rara', standX: 760 };
+      if (x > 545 && x < 790 && y > 400 && y < 680) return { id: 'twins', kind: 'twins', standX: 520 };
       if (x > 180 && x < 410 && y > 290 && y < 680) return { id: 'sidik', kind: 'sidik', standX: 440 };
       return null;
     }

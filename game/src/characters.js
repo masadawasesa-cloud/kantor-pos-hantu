@@ -117,6 +117,14 @@ function drawGhost(ctx, glow, img, cx, baseline, height, timeSec, phase) {
   drawSprite(ctx, img, cx, baseline, height, 0.94, wobble);
 }
 
+// The living are drawn plainly, with warm feet on the ground: no
+// cold glow, no translucency — dawn belongs to them.
+function drawLiving(ctx, img, cx, baseline, height, timeSec, phase) {
+  if (!img) return;
+  const bob = Math.sin(timeSec * 1.1 + phase) * 1.2;
+  drawSprite(ctx, img, cx, baseline, height, 1, bob);
+}
+
 function mikoBob(cast, timeSec) {
   return cast.miko.walking ? Math.abs(Math.sin(timeSec * 11)) * 3 : 0;
 }
@@ -138,14 +146,14 @@ export function drawCast(ctx, images, glow, cast, state, sidikPoseName, sidikX, 
   if (state.scene === 'porch') {
     drawGhost(ctx, glow, sidikImage(images, 'idle'), 292, PORCH_Y, 350, timeSec, 0.4);
     drawGhost(ctx, glow, images.gembus, 1064, PORCH_Y, 296, timeSec, 2.6);
-    if (cast.rara.visible) drawGhost(ctx, glow, images.rara, 884, PORCH_Y - 4, 264, timeSec, 4.1);
-    if (cast.twins.visible) drawGhost(ctx, glow, images.twins, 672, PORCH_Y, 268, timeSec, 5.2);
+    if (cast.rara.visible) drawLiving(ctx, images.rara, 884, PORCH_Y - 4, 308, timeSec, 4.1);
+    if (cast.twins.visible) drawLiving(ctx, images.twins, 672, PORCH_Y, 268, timeSec, 5.2);
     drawSprite(ctx, images.miko, cast.miko.x, PORCH_Y, 302, 1, -mikoBob(cast, timeSec));
     return;
   }
   // The hall, as the night begins.
   if (cast.wulan.visible) drawGhost(ctx, glow, images.wulan, cast.wulan.x, FLOOR_Y, 336, timeSec, 1.7);
-  if (cast.rara.visible) drawGhost(ctx, glow, images.rara, cast.rara.x, FLOOR_Y, 236, timeSec, 4.1);
+  if (cast.rara.visible) drawLiving(ctx, images.rara, cast.rara.x, FLOOR_Y, 300, timeSec, 4.1);
   if (cast.gembus.visible) drawGhost(ctx, glow, images.gembus, cast.gembus.x, FLOOR_Y, 306, timeSec, 2.6);
   // Miko walks in front of the visitors but behind the postmaster
   // when Sidik has come forward to pin or to point.
