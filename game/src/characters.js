@@ -117,6 +117,35 @@ function drawGhost(ctx, glow, img, cx, baseline, height, timeSec, phase) {
   drawSprite(ctx, img, cx, baseline, height, 0.94, wobble);
 }
 
+// The letter in Miko's free hand, tilted up toward the cubbies —
+// the one he is carrying is the one the held card names.
+function drawHeldLetter(ctx, state, cast, baseline, timeSec) {
+  if (!state.heldId) return;
+  const bob = mikoBob(cast, timeSec);
+  const x = cast.miko.x + 36;
+  const y = baseline - 96 + bob;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.21);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(-20, -11, 44, 30);
+  ctx.fillStyle = '#efe3c2';
+  ctx.fillRect(-22, -13, 44, 30);
+  ctx.strokeStyle = '#8a6d2f';
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(-22, -13, 44, 30);
+  ctx.beginPath();
+  ctx.moveTo(-22, -13);
+  ctx.lineTo(0, 3);
+  ctx.lineTo(22, -13);
+  ctx.stroke();
+  ctx.fillStyle = '#b3402e';
+  ctx.beginPath();
+  ctx.arc(14, -6, 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 // The living are drawn plainly, with warm feet on the ground: no
 // cold glow, no translucency — dawn belongs to them.
 function drawLiving(ctx, img, cx, baseline, height, timeSec, phase) {
@@ -141,6 +170,7 @@ export function drawCast(ctx, images, glow, cast, state, sidikPoseName, sidikX, 
     drawGhost(ctx, glow, images.ferryman, 952, GRAVE_Y, 336, timeSec, 3.3);
     if (cast.wulan.visible) drawGhost(ctx, glow, images.wulan, 428, GRAVE_Y + 2, 330, timeSec, 1.7);
     drawSprite(ctx, images.miko, cast.miko.x, GRAVE_Y, 302, 1, -mikoBob(cast, timeSec));
+    drawHeldLetter(ctx, state, cast, GRAVE_Y, timeSec);
     return;
   }
   if (state.scene === 'porch') {
@@ -158,6 +188,7 @@ export function drawCast(ctx, images, glow, cast, state, sidikPoseName, sidikX, 
   // Miko walks in front of the visitors but behind the postmaster
   // when Sidik has come forward to pin or to point.
   drawSprite(ctx, images.miko, cast.miko.x, FLOOR_Y, 302, 1, -mikoBob(cast, timeSec));
+  drawHeldLetter(ctx, state, cast, FLOOR_Y, timeSec);
   const pose = cast.sidikPoseOverride || sidikPoseName;
   const x = cast.sidikXOverride !== null && cast.sidikXOverride !== undefined ? cast.sidikXOverride : sidikX;
   const sidikH = pose === 'pin' ? 424 : 356;

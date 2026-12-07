@@ -32,8 +32,17 @@ function stageCover({ state, cast, panel, engine }) {
   cast.miko.x = 672;
   cast.miko.targetX = 672;
   cast.sidikPoseOverride = 'point';
-  cast.sidikXOverride = 908;
+  cast.sidikXOverride = 835;
   panel.show(LINES.introRule);
+  // Shot staging only, as in the bell frame: dock the dialogue box to
+  // the left so Miko, the letter in his hand and Pak Sidik's pointing
+  // arm stay fully in frame — the line itself is the game's own.
+  const dlg = document.getElementById('dialogue');
+  if (dlg) {
+    dlg.style.width = '520px';
+    dlg.style.left = '24px';
+    dlg.style.transform = 'none';
+  }
   engine.refreshHud();
   setObjective('Objective: Sort tonight\u2019s six letters before dawn — read the stamp, match the cubby.');
 }
